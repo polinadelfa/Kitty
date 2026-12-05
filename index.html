@@ -255,243 +255,230 @@
 </head>
 <body>
 
-<div class="kitty-fixed" id="kittyFixed">
+<div class="kitty-fixed">
   <div class="kitty-bubble" id="kittyBubble">Привет! Я помогу тебе! 💖</div>
-  <img src="hello_kytty.png" alt="Hello Kitty" class="kitty-img" id="kittyImg">
+  <img src="hello_kytty.png" alt="Hello Kitty" class="kitty-img">
 </div>
 
-<div class="app" id="app"></div>
+<div class="app" id="app">
+  <!-- Если этот текст виден — скрипт не запустился -->
+  <h1>Hello Kitty</h1>
+  <p class="subtitle">Загрузка... Если видите этот текст, значит скрипт не запустился. Проверьте консоль (F12).</p>
+</div>
 
 <script>
-const praisePhrases = [
-  "Молодец! Так держать! 💖",
-  "Ты умница! 🎀",
-  "Отлично! Продолжай! ✨",
-  "Верно! Я тобой горжусь! 💕",
-  "Супер! Ты справишься! ⭐"
-];
-const supportPhrases = [
-  "Не расстраивайся! Попробуй ещё 💗",
-  "Ошибаться — это нормально! 🎀",
-  "Ничего страшного! Ты сможешь! 💪",
-  "Не сдавайся! У тебя получится! 💖",
-  "Всё хорошо! В следующий раз выйдет! 🌸",
-  "Не грусти! Я верю в тебя! ✨"
-];
-
-let bubbleTimer = null;
-function showKittyPhrase(text, duration = 3000) {
-  const bubble = document.getElementById('kittyBubble');
-  if (!bubble) return;
-  bubble.textContent = text;
-  bubble.classList.add('show');
-  clearTimeout(bubbleTimer);
-  bubbleTimer = setTimeout(() => bubble.classList.remove('show'), duration);
-}
-function kittyPraise() { showKittyPhrase(praisePhrases[Math.floor(Math.random() * praisePhrases.length)]); }
-function kittySupport() { showKittyPhrase(supportPhrases[Math.floor(Math.random() * supportPhrases.length)], 4000); }
-
-const rand = arr => arr[Math.floor(Math.random() * arr.length)];
-const shuffle = arr => arr.slice().sort(() => Math.random() - 0.5);
-
-const basicOxides = [{f:"CaO"},{f:"Na₂O"},{f:"K₂O"},{f:"BaO"},{f:"MgO"},{f:"CuO"},{f:"FeO"}];
-const acidOxides = [{f:"CO₂"},{f:"SO₂"},{f:"SO₃"},{f:"P₂O₅"},{f:"N₂O₅"},{f:"SiO₂"}];
-const amphotericOxides = [{f:"ZnO"},{f:"Al₂O₃"},{f:"BeO"},{f:"Cr₂O₃"}];
-const bases = [{f:"NaOH"},{f:"KOH"},{f:"Ba(OH)₂"},{f:"Ca(OH)₂"},{f:"LiOH"}];
-const acids = [{f:"HCl"},{f:"H₂SO₄"},{f:"HNO₃"},{f:"H₃PO₄"},{f:"H₂CO₃"}];
-
-const wrongAnswers = {
-  base: ["Щёлочь (основание)","Соль","Кислота","Соль и вода","Оксид и водород","Комплексная соль","Два оксида","Только соль"],
-  saltWater: ["Соль и вода","Щёлочь","Кислота","Соль и водород","Основный оксид","Только соль","Кислота и вода","Два оксида"],
-  salt: ["Соль","Соль и вода","Щёлочь","Кислота","Два оксида","Комплексная соль","Оксид и водород","Кислота и вода"],
-  acid: ["Кислота","Щёлочь","Соль","Соль и вода","Основный оксид","Кислота и вода","Два оксида"],
-  complexSalt: ["Комплексная соль","Соль и вода","Два оксида","Кислота","Щёлочь","Соль","Соль и водород"]
+window.onerror = function(msg) {
+  var app = document.getElementById('app');
+  if (app) {
+    app.innerHTML = '<h1>Ошибка</h1><p style="color:#c0392b;text-align:center;">' + msg + '</p><p style="text-align:center;">Скопируйте это и пришлите мне.</p>';
+  }
 };
 
-function buildOptions(correctText, wrongPool) {
-  const pool = wrongPool.filter(t => t !== correctText);
-  const picked = shuffle(pool).slice(0, 4);
-  return shuffle([
-    { text: correctText, correct: true },
-    ...picked.map(t => ({ text: t, correct: false }))
-  ]);
-}
+(function() {
+  'use strict';
 
-function gen1(){const ox=rand(basicOxides);return{prompt:"Основный оксид + вода → ?",reaction:`${ox.f} + H₂O → ?`,options:buildOptions("Щёлочь (основание)",wrongAnswers.base)};}
-function gen2(){const ox=rand(basicOxides),ac=rand(acids);return{prompt:"Основный оксид + кислота → ?",reaction:`${ox.f} + ${ac.f} → ?`,options:buildOptions("Соль и вода",wrongAnswers.saltWater)};}
-function gen3(){const bo=rand(basicOxides),ao=rand(acidOxides);return{prompt:"Основный оксид + кислотный оксид → ?",reaction:`${bo.f} + ${ao.f} → ?`,options:buildOptions("Соль",wrongAnswers.salt)};}
-function gen4(){const ao=rand(acidOxides);return{prompt:"Кислотный оксид + вода → ?",reaction:`${ao.f} + H₂O → ?`,options:buildOptions("Кислота",wrongAnswers.acid)};}
-function gen5(){const ao=rand(acidOxides),bo=rand(basicOxides);return{prompt:"Кислотный оксид + основный оксид → ?",reaction:`${ao.f} + ${bo.f} → ?`,options:buildOptions("Соль",wrongAnswers.salt)};}
-function gen6(){const ao=rand(acidOxides),base=rand(bases);return{prompt:"Кислотный оксид + щёлочь → ?",reaction:`${ao.f} + ${base.f} → ?`,options:buildOptions("Соль и вода",wrongAnswers.saltWater)};}
-function gen7(){const base=rand(bases),am=rand(amphotericOxides);return{prompt:"Основание + амфотерный оксид (при нагревании) → ?",reaction:`${base.f} + ${am.f} → (t) ?`,options:buildOptions("Соль и вода",wrongAnswers.saltWater)};}
-function gen8(){const ac=rand(acids),am=rand(amphotericOxides);return{prompt:"Кислота + амфотерный оксид → ?",reaction:`${am.f} + ${ac.f} → ?`,options:buildOptions("Соль и вода",wrongAnswers.saltWater)};}
-function gen9(){const am=rand(amphotericOxides),bo=rand(basicOxides);return{prompt:"Амфотерный оксид + основный оксид → ?",reaction:`${am.f} + ${bo.f} → (t) ?`,options:buildOptions("Комплексная соль",wrongAnswers.complexSalt)};}
+  var praisePhrases = [
+    "Молодец! Так держать! 💖",
+    "Ты умница! 🎀",
+    "Отлично! Продолжай! ✨",
+    "Верно! Я тобой горжусь! 💕",
+    "Супер! Ты справишься! ⭐"
+  ];
+  var supportPhrases = [
+    "Не расстраивайся! Попробуй ещё 💗",
+    "Ошибаться — это нормально! 🎀",
+    "Ничего страшного! Ты сможешь! 💪",
+    "Не сдавайся! У тебя получится! 💖",
+    "Всё хорошо! В следующий раз выйдет! 🌸",
+    "Не грусти! Я верю в тебя! ✨"
+  ];
 
-const generators = [gen1,gen2,gen3,gen4,gen5,gen6,gen7,gen8,gen9];
-const generateQuestion = i => generators[i % generators.length]();
+  var bubbleTimer = null;
+  function showKittyPhrase(text, duration) {
+    duration = duration || 3000;
+    var bubble = document.getElementById('kittyBubble');
+    if (!bubble) return;
+    bubble.textContent = text;
+    bubble.classList.add('show');
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(function() { bubble.classList.remove('show'); }, duration);
+  }
+  function kittyPraise() { showKittyPhrase(praisePhrases[Math.floor(Math.random() * praisePhrases.length)]); }
+  function kittySupport() { showKittyPhrase(supportPhrases[Math.floor(Math.random() * supportPhrases.length)], 4000); }
 
-const state = { mode:null, index:0, answered:false, total:0, correct:0, mistakes:[], currentQuestion:null };
-const app = document.getElementById('app');
+  function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function shuffle(arr) { return arr.slice().sort(function() { return Math.random() - 0.5; }); }
 
-function renderMenu() {
-  app.innerHTML = `
-    <h1>Hello Kitty</h1>
-    <p class="subtitle">Типы химических реакций ♥</p>
-    <div class="mode-select">
-      <div class="mode-card" onclick="startGame('normal')">
-        <h3>🎀 Обычный режим</h3>
-        <p>9 заданий — по одному на каждый тип реакции. Формулы генерируются случайно.</p>
-      </div>
-      <div class="mode-card" onclick="startGame('endless')">
-        <h3>💖 Бесконечный режим</h3>
-        <p>Случайные реакции без конца. Можно завершить в любой момент и посмотреть процент.</p>
-      </div>
-    </div>
-  `;
-  showKittyPhrase("Выбирай режим, я рядом! 💖", 3000);
-}
+  var basicOxides = [{f:"CaO"},{f:"Na₂O"},{f:"K₂O"},{f:"BaO"},{f:"MgO"},{f:"CuO"},{f:"FeO"}];
+  var acidOxides = [{f:"CO₂"},{f:"SO₂"},{f:"SO₃"},{f:"P₂O₅"},{f:"N₂O₅"},{f:"SiO₂"}];
+  var amphotericOxides = [{f:"ZnO"},{f:"Al₂O₃"},{f:"BeO"},{f:"Cr₂O₃"}];
+  var bases = [{f:"NaOH"},{f:"KOH"},{f:"Ba(OH)₂"},{f:"Ca(OH)₂"},{f:"LiOH"}];
+  var acids = [{f:"HCl"},{f:"H₂SO₄"},{f:"HNO₃"},{f:"H₃PO₄"},{f:"H₂CO₃"}];
 
-function startGame(mode) {
-  state.mode = mode;
-  state.index = 0;
-  state.answered = false;
-  state.total = 0;
-  state.correct = 0;
-  state.mistakes = [];
-  state.currentQuestion = null;
-  renderQuestion();
-}
+  var wrongAnswers = {
+    base: ["Щёлочь (основание)","Соль","Кислота","Соль и вода","Оксид и водород","Комплексная соль","Два оксида","Только соль"],
+    saltWater: ["Соль и вода","Щёлочь","Кислота","Соль и водород","Основный оксид","Только соль","Кислота и вода","Два оксида"],
+    salt: ["Соль","Соль и вода","Щёлочь","Кислота","Два оксида","Комплексная соль","Оксид и водород","Кислота и вода"],
+    acid: ["Кислота","Щёлочь","Соль","Соль и вода","Основный оксид","Кислота и вода","Два оксида"],
+    complexSalt: ["Комплексная соль","Соль и вода","Два оксида","Кислота","Щёлочь","Соль","Соль и водород"]
+  };
 
-function renderQuestion() {
-  if (state.mode === 'normal' && state.index >= generators.length) return renderResult();
-
-  const q = state.mode === 'normal'
-    ? generateQuestion(state.index)
-    : generateQuestion(Math.floor(Math.random() * generators.length));
-  state.currentQuestion = q;
-  state.answered = false;
-
-  let progressText, progressPct;
-  if (state.mode === 'normal') {
-    progressText = `Вопрос ${state.index + 1} из ${generators.length}`;
-    progressPct = Math.round((state.index / generators.length) * 100);
-  } else {
-    progressText = `Вопрос №${state.total + 1}`;
-    progressPct = 100;
+  function buildOptions(correctText, wrongPool) {
+    var pool = wrongPool.filter(function(t) { return t !== correctText; });
+    var picked = shuffle(pool).slice(0, 4);
+    var all = [{ text: correctText, correct: true }];
+    picked.forEach(function(t) { all.push({ text: t, correct: false }); });
+    return shuffle(all);
   }
 
-  app.innerHTML = `
-    <h1>Hello Kitty</h1>
-    <p class="subtitle">${state.mode === 'endless' ? '💖 Бесконечный режим' : '🎀 Обычный режим'}</p>
-    <div class="progress-info">
-      <span>${progressText}</span>
-      <span>Правильно: ${state.correct} из ${state.total}</span>
-    </div>
-    <div class="progress-bar"><div class="progress-fill" style="width:${progressPct}%"></div></div>
-    <div class="question">
-      <p>${q.prompt}</p>
-      <span class="reaction">${q.reaction}</span>
-    </div>
-    <div class="feedback" id="feedback"></div>
-    <div class="options" id="options">
-      ${q.options.map((opt, i) => `
-        <button class="option" data-opt="${i}" onclick="choose(${i})">
-          <span class="letter">${String.fromCharCode(65 + i)}</span>
-          <span>${opt.text}</span>
-        </button>
-      `).join('')}
-    </div>
-    <button class="btn" id="nextBtn" onclick="next()" style="display:none;">Далее 💗</button>
-    ${state.mode === 'endless'
-      ? `<button class="btn danger" onclick="finishEndless()">Завершить и посмотреть результат</button>`
-      : ''}
-  `;
-}
+  function gen1(){var ox=rand(basicOxides);return{prompt:"Основный оксид + вода → ?",reaction:ox.f+" + H₂O → ?",options:buildOptions("Щёлочь (основание)",wrongAnswers.base)};}
+  function gen2(){var ox=rand(basicOxides),ac=rand(acids);return{prompt:"Основный оксид + кислота → ?",reaction:ox.f+" + "+ac.f+" → ?",options:buildOptions("Соль и вода",wrongAnswers.saltWater)};}
+  function gen3(){var bo=rand(basicOxides),ao=rand(acidOxides);return{prompt:"Основный оксид + кислотный оксид → ?",reaction:bo.f+" + "+ao.f+" → ?",options:buildOptions("Соль",wrongAnswers.salt)};}
+  function gen4(){var ao=rand(acidOxides);return{prompt:"Кислотный оксид + вода → ?",reaction:ao.f+" + H₂O → ?",options:buildOptions("Кислота",wrongAnswers.acid)};}
+  function gen5(){var ao=rand(acidOxides),bo=rand(basicOxides);return{prompt:"Кислотный оксид + основный оксид → ?",reaction:ao.f+" + "+bo.f+" → ?",options:buildOptions("Соль",wrongAnswers.salt)};}
+  function gen6(){var ao=rand(acidOxides),base=rand(bases);return{prompt:"Кислотный оксид + щёлочь → ?",reaction:ao.f+" + "+base.f+" → ?",options:buildOptions("Соль и вода",wrongAnswers.saltWater)};}
+  function gen7(){var base=rand(bases),am=rand(amphotericOxides);return{prompt:"Основание + амфотерный оксид (при нагревании) → ?",reaction:base.f+" + "+am.f+" → (t) ?",options:buildOptions("Соль и вода",wrongAnswers.saltWater)};}
+  function gen8(){var ac=rand(acids),am=rand(amphotericOxides);return{prompt:"Кислота + амфотерный оксид → ?",reaction:am.f+" + "+ac.f+" → ?",options:buildOptions("Соль и вода",wrongAnswers.saltWater)};}
+  function gen9(){var am=rand(amphotericOxides),bo=rand(basicOxides);return{prompt:"Амфотерный оксид + основный оксид → ?",reaction:am.f+" + "+bo.f+" → (t) ?",options:buildOptions("Комплексная соль",wrongAnswers.complexSalt)};}
 
-function choose(i) {
-  if (state.answered) return;
-  state.answered = true;
+  var generators = [gen1,gen2,gen3,gen4,gen5,gen6,gen7,gen8,gen9];
+  function generateQuestion(i) { return generators[i % generators.length](); }
 
-  const q = state.currentQuestion;
-  const buttons = document.querySelectorAll('.option');
-  const chosen = q.options[i];
+  var state = { mode:null, index:0, answered:false, total:0, correct:0, mistakes:[], currentQuestion:null };
+  var app = document.getElementById('app');
 
-  buttons.forEach((btn, idx) => {
-    btn.disabled = true;
-    if (q.options[idx].correct) btn.classList.add('correct');
-    else if (idx === i) btn.classList.add('wrong');
-  });
-
-  state.total++;
-  if (chosen.correct) {
-    state.correct++;
-    kittyPraise();
-  } else {
-    state.mistakes.push({
-      prompt: q.prompt,
-      reaction: q.reaction,
-      yourAnswer: chosen.text,
-      correctAnswer: q.options.find(o => o.correct).text
-    });
-    kittySupport();
+  function renderMenu() {
+    app.innerHTML =
+      '<h1>Hello Kitty</h1>' +
+      '<p class="subtitle">Типы химических реакций ♥</p>' +
+      '<div class="mode-select">' +
+        '<div class="mode-card" onclick="startGame(\'normal\')">' +
+          '<h3>🎀 Обычный режим</h3>' +
+          '<p>9 заданий — по одному на каждый тип реакции. Формулы генерируются случайно.</p>' +
+        '</div>' +
+        '<div class="mode-card" onclick="startGame(\'endless\')">' +
+          '<h3>💖 Бесконечный режим</h3>' +
+          '<p>Случайные реакции без конца. Можно завершить в любой момент и посмотреть процент.</p>' +
+        '</div>' +
+      '</div>';
+    showKittyPhrase("Выбирай режим, я рядом! 💖", 3000);
   }
 
-  const fb = document.getElementById('feedback');
-  fb.classList.add('show', chosen.correct ? 'ok' : 'no');
-  fb.textContent = chosen.correct
-    ? '🎀 Верно! Молодец! 💖'
-    : `😿 Неверно. Правильный ответ: ${q.options.find(o => o.correct).text}`;
-
-  const nextBtn = document.getElementById('nextBtn');
-  nextBtn.style.display = 'block';
-  nextBtn.disabled = false;
-}
-
-function next() { state.index++; renderQuestion(); }
-function finishEndless() { renderResult(); }
-
-function renderResult() {
-  const total = state.total;
-  const correct = state.correct;
-  const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
-
-  let msg = "Попробуй ещё разочек! 💕";
-  if (pct === 100) msg = "Идеально! Ты звёздочка! ⭐🎀";
-  else if (pct >= 70) msg = "Отличный результат! 💖";
-  else if (pct >= 50) msg = "Неплохо, но есть что повторить ♥";
-
-  let mistakesHtml = '';
-  if (state.mistakes.length > 0) {
-    mistakesHtml = `
-      <div class="mistakes">
-        <h3>😿 Разбор ошибок (${state.mistakes.length})</h3>
-        ${state.mistakes.map(m => `
-          <div class="mistake-item">
-            <div>${m.prompt}</div>
-            <div class="reaction">${m.reaction}</div>
-            <div>Твой ответ: <span class="yours">${m.yourAnswer}</span></div>
-            <div>Правильно: <span class="ans">${m.correctAnswer}</span></div>
-          </div>
-        `).join('')}
-      </div>
-    `;
-  } else if (total > 0) {
-    mistakesHtml = `<p style="color:#d6336c;font-weight:700;margin:16px 0;">🎀 Ошибок нет! Ты умница! 💖</p>`;
+  function startGame(mode) {
+    state.mode = mode;
+    state.index = 0;
+    state.answered = false;
+    state.total = 0;
+    state.correct = 0;
+    state.mistakes = [];
+    state.currentQuestion = null;
+    renderQuestion();
   }
 
-  app.innerHTML = `
-    <div class="result">
-      <h2>Результат</h2>
-      <div class="score">${correct} / ${total}</div>
-      <div class="pct">${pct}%</div>
-      <p>${msg}</p>
-      ${mistakesHtml}
-      <button class="btn" onclick="startGame('normal')">🎀 Обычный режим</button>
-      <button class="btn secondary" onclick="startGame('endless')">💖 Бесконечный режим</button>
-      <button class="btn secondary" onclick="renderMenu()">🏠 В меню</button>
-    </div>
-  `;
+  function renderQuestion() {
+    if (state.mode === 'normal' && state.index >= generators.length) { renderResult(); return; }
 
-  if (pct === 100) showKittyPhrase("Ты супер! 100%! 🎉🎀", 5000);
-  else if (pct >= 70) showKittyPhrase("Отличный результат! Молодец! 💖", 5000);
-  else showKittyPhrase("Не грусти! Попробуй ещё, у тебя пол
+    var q = state.mode === 'normal'
+      ? generateQuestion(state.index)
+      : generateQuestion(Math.floor(Math.random() * generators.length));
+    state.currentQuestion = q;
+    state.answered = false;
+
+    var progressText, progressPct;
+    if (state.mode === 'normal') {
+      progressText = 'Вопрос ' + (state.index + 1) + ' из ' + generators.length;
+      progressPct = Math.round((state.index / generators.length) * 100);
+    } else {
+      progressText = 'Вопрос №' + (state.total + 1);
+      progressPct = 100;
+    }
+
+    var optionsHtml = '';
+    for (var i = 0; i < q.options.length; i++) {
+      optionsHtml += '<button class="option" onclick="choose(' + i + ')">' +
+        '<span class="letter">' + String.fromCharCode(65 + i) + '</span>' +
+        '<span>' + q.options[i].text + '</span>' +
+      '</button>';
+    }
+
+    app.innerHTML =
+      '<h1>Hello Kitty</h1>' +
+      '<p class="subtitle">' + (state.mode === 'endless' ? '💖 Бесконечный режим' : '🎀 Обычный режим') + '</p>' +
+      '<div class="progress-info">' +
+        '<span>' + progressText + '</span>' +
+        '<span>Правильно: ' + state.correct + ' из ' + state.total + '</span>' +
+      '</div>' +
+      '<div class="progress-bar"><div class="progress-fill" style="width:' + progressPct + '%"></div></div>' +
+      '<div class="question">' +
+        '<p>' + q.prompt + '</p>' +
+        '<span class="reaction">' + q.reaction + '</span>' +
+      '</div>' +
+      '<div class="feedback" id="feedback"></div>' +
+      '<div class="options" id="options">' + optionsHtml + '</div>' +
+      '<button class="btn" id="nextBtn" onclick="next()" style="display:none;">Далее 💗</button>' +
+      (state.mode === 'endless'
+        ? '<button class="btn danger" onclick="finishEndless()">Завершить и посмотреть результат</button>'
+        : '');
+  }
+
+  function choose(i) {
+    if (state.answered) return;
+    state.answered = true;
+
+    var q = state.currentQuestion;
+    var buttons = document.querySelectorAll('.option');
+    var chosen = q.options[i];
+
+    for (var k = 0; k < buttons.length; k++) {
+      buttons[k].disabled = true;
+      if (q.options[k].correct) buttons[k].classList.add('correct');
+      else if (k === i) buttons[k].classList.add('wrong');
+    }
+
+    state.total++;
+    if (chosen.correct) {
+      state.correct++;
+      kittyPraise();
+    } else {
+      var correctText = '';
+      for (var j = 0; j < q.options.length; j++) {
+        if (q.options[j].correct) { correctText = q.options[j].text; break; }
+      }
+      state.mistakes.push({
+        prompt: q.prompt,
+        reaction: q.reaction,
+        yourAnswer: chosen.text,
+        correctAnswer: correctText
+      });
+      kittySupport();
+    }
+
+    var fb = document.getElementById('feedback');
+    fb.classList.add('show', chosen.correct ? 'ok' : 'no');
+    if (chosen.correct) {
+      fb.textContent = '🎀 Верно! Молодец! 💖';
+    } else {
+      var ct = '';
+      for (var m = 0; m < q.options.length; m++) {
+        if (q.options[m].correct) { ct = q.options[m].text; break; }
+      }
+      fb.textContent = '😿 Неверно. Правильный ответ: ' + ct;
+    }
+
+    var nextBtn = document.getElementById('nextBtn');
+    nextBtn.style.display = 'block';
+    nextBtn.disabled = false;
+  }
+
+  function next() { state.index++; renderQuestion(); }
+  function finishEndless() { renderResult(); }
+
+  function renderResult() {
+    var total = state.total;
+    var correct = state.correct;
+    var pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+    var msg = "Попробуй ещё разочек! 💕";
+    if (pct === 100) msg = "Идеально! Ты звёздочка! ⭐🎀";
+    else if (pct >= 70) msg = "Отличный результат! 💖";
+    else if (pct >= 50) msg = "Неплохо, но есть что повторить ♥
